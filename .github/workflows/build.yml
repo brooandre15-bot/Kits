@@ -1,0 +1,20 @@
+name: Build APK dari ZIP
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak zip
+        run: unzip -o pes-kit-tool.zip
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.5" }
+      - name: Build
+        working-directory: pes-kit-tool
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PESKitTool-apk
+          path: pes-kit-tool/app/build/outputs/apk/debug/*.apk
